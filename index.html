@@ -940,9 +940,11 @@ async function boot(){
   const t=today();shownDate=t;
   if(DEMOMODE){OFFLINE=false;if(!S.days[t]){S.days[t]={grp:[WORDS.slice(0,5).map(w=>w.id),WORDS.slice(5,10).map(w=>w.id)],g:0,conv:false,rev:false};save()}H1();return}
   TOKEN=getToken();if(!TOKEN){N2();return}
+  if(S.owner&&S.owner!==TOKEN){S={start:null,days:{},notes:[]}}
+  if(S.owner!==TOKEN){S.owner=TOKEN;save()}
   const cached=!!(S.days[t]&&S.days[t].grp);
   N1();
-  const j=await fetchToday(cached?8000:15000);
+  const j=await fetchToday(cached?15000:25000);
   if(j.ok){OFFLINE=false;installDay(j);mergeSnap(j);flushQ();H1();return}
   if(j.error==='INVALID_LINK'){N2();return}
   if(j.error==='INACTIVE'){N3();return}
