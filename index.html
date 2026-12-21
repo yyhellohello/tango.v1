@@ -241,14 +241,20 @@ function H1(){
     const nw=isnew?'<span class="a-new" style="position:absolute;left:-10px;top:-14px;z-index:2;display:inline-block;background:#d6382b;color:#fff;font-size:16px;padding:2px 11px 3px;letter-spacing:1.5px;border:2px solid #1a1a1a;border-radius:11px 5px 10px 6px/6px 10px 5px 11px;transform:rotate(-8deg)">NEW</span>':'';
     return `<button class="bt bx day" data-d="${d}" style="position:relative;transform:rotate(${rot}deg)">${nw}<span style="display:flex;align-items:center;gap:10px">${d===t&&!done?'<span class="mk">'+dlabel(d)+'</span>':dlabel(d)}</span><span style="display:flex;align-items:center;gap:4px">${r}</span></button>`};
   let h=`<div style="margin-top:20px;font-size:32px">毎日の練習</div><div style="display:flex;align-items:center;justify-content:space-between;margin:4px 0 22px"><span style="font-size:16px">日を選んでね</span><button class="bt" id="tipq" aria-label="せつめい" style="width:40px;height:40px;border-radius:50%;border:3px solid #1a1a1a;background:#fff;font-size:24px;line-height:1">?</button></div><div style="display:flex;flex-direction:column;gap:14px">`+first.map(card).join('');
-  for(let i=0;i<rest.length;i+=7){const grp=rest.slice(i,i+7);const n=grp.filter(d=>isDone(S.days[d])).length;
-    h+=`<button class="bt bx fold" data-f="${i}"><span>${dshort(grp[grp.length-1])}～${dshort(grp[0])}</span><span>終わり ${n}／${grp.length}</span></button>`}
+  if(rest.length)h+=`<div id="older"></div>`;
   h+=`</div>${DEV?'<div style="margin-top:26px;text-align:center"><button class="bt" id="rst" style="background:none;border:0;font-size:16px;color:#555;text-decoration:underline;padding:10px">初めからやり直す（テスト用）</button></div>':''}
   <button class="bt bx main" id="notes" style="margin-top:12px">私のノート</button>`;
   render(h);
   document.querySelectorAll('.day').forEach(b=>b.onclick=()=>H2(b.dataset.d));
   $('#tipq').onclick=()=>{S.tips={};save();autoTips()};
-  document.querySelectorAll('.fold').forEach(b=>b.onclick=()=>{const i=+b.dataset.f;const grp=rest.slice(i,i+7);const html=grp.map((d,j)=>card(d,j)).join('');b.outerHTML=html;document.querySelectorAll('.day').forEach(x=>x.onclick=()=>H2(x.dataset.d))});
+  if(rest.length){let open=false;const box=$('#older');
+    const arrow=up=>`<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path class="ln" d="${up?'M4 15 L11 7 L18 15':'M4 7 L11 15 L18 7'}" stroke-width="2.6" fill="none"/></svg>`;
+    const draw=()=>{if(!open){box.innerHTML=`<button class="bt bx fold" id="ftop" aria-expanded="false"><span>之前的練習</span>${arrow(false)}</button>`}
+      else{box.innerHTML=`<button class="bt bx fold" id="ftop" aria-expanded="true"><span>之前的練習</span>${arrow(true)}</button><div style="display:flex;flex-direction:column;gap:14px;margin-top:14px">${rest.map((d,j)=>card(d,j)).join('')}</div><button class="bt bx fold" id="fbot" style="margin-top:14px"><span>收起來</span>${arrow(true)}</button>`}
+      box.querySelectorAll('.day').forEach(x=>x.onclick=()=>H2(x.dataset.d));
+      const tg=()=>{open=!open;draw();if(!open)box.scrollIntoView({block:'center'})};
+      $('#ftop').onclick=tg;if($('#fbot'))$('#fbot').onclick=tg};
+    draw()}
   $('#notes').onclick=NOTES;
   if($('#rst'))$('#rst').onclick=()=>{const m=document.createElement('div');m.className='rule';m.innerHTML='<div class="bx" style="background:#fffadb;padding:18px;max-width:320px;font-size:19px;line-height:1.7;text-align:center">全部消して<br>初めからやりますか？<div style="display:flex;gap:12px;margin-top:14px"><button class="bt bx" data-a="n" style="flex:1;height:48px;font-size:18px">やめる</button><button class="bt bx" data-a="y" style="flex:1;height:48px;font-size:18px;background:#ffe0e4">消す</button></div></div>';document.body.appendChild(m);m.onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(a==='y'){S={start:today(),days:{},notes:[]};save();H1()}if(a||e.target===m)m.remove()}};
 }
