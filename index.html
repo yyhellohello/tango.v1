@@ -249,8 +249,8 @@ function H1(){
   $('#tipq').onclick=()=>{S.tips={};save();autoTips()};
   if(rest.length){let open=false;const box=$('#older');
     const arrow=up=>`<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path class="ln" d="${up?'M4 15 L11 7 L18 15':'M4 7 L11 15 L18 7'}" stroke-width="2.6" fill="none"/></svg>`;
-    const draw=()=>{if(!open){box.innerHTML=`<button class="bt bx fold" id="ftop" aria-expanded="false"><span>之前的練習</span>${arrow(false)}</button>`}
-      else{box.innerHTML=`<button class="bt bx fold" id="ftop" aria-expanded="true"><span>之前的練習</span>${arrow(true)}</button><div style="display:flex;flex-direction:column;gap:14px;margin-top:14px">${rest.map((d,j)=>card(d,j)).join('')}</div><button class="bt bx fold" id="fbot" style="margin-top:14px"><span>收起來</span>${arrow(true)}</button>`}
+    const draw=()=>{if(!open){box.innerHTML=`<button class="bt bx fold" id="ftop" aria-expanded="false"><span>これまでの練習</span>${arrow(false)}</button>`}
+      else{box.innerHTML=`<button class="bt bx fold" id="ftop" aria-expanded="true"><span>これまでの練習</span>${arrow(true)}</button><div style="display:flex;flex-direction:column;gap:14px;margin-top:14px">${rest.map((d,j)=>card(d,j)).join('')}</div><button class="bt bx fold" id="fbot" style="margin-top:14px"><span>閉じる</span>${arrow(true)}</button>`}
       box.querySelectorAll('.day').forEach(x=>x.onclick=()=>H2(x.dataset.d));
       const tg=()=>{open=!open;draw();if(!open)box.scrollIntoView({block:'center'})};
       $('#ftop').onclick=tg;if($('#fbot'))$('#fbot').onclick=tg};
