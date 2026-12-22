@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>語音試聽（Google TTS）</title>
+<style>
+body{font:16px/1.5 sans-serif;margin:20px;max-width:1100px}
+input{width:420px;padding:6px;font-size:16px}button{padding:6px 14px;font-size:16px}
+table{border-collapse:collapse;margin-top:14px}td,th{border:1px solid #bbb;padding:6px;vertical-align:top}
+.s{color:#666;font-size:14px}
+</style>
+<h2>語音試聽（Google Cloud Text-to-Speech）</h2>
+<p class="s">金鑰只會在你這台電腦的瀏覽器裡送給 Google，不會傳到別處，關掉分頁就消失。整個試聽約用 700 字，在免費額度內。</p>
+<p>API 金鑰：<input id="k" type="password" autocomplete="off" placeholder="貼上金鑰"> <button id="go">產生試聽</button></p>
+<div id="msg" class="s"></div>
+<div id="out"></div>
+<script>
+const VOICES=[["ja-JP-Neural2-B","Neural2 女聲 B"],["ja-JP-Neural2-C","Neural2 男聲 C"],["ja-JP-Neural2-D","Neural2 男聲 D"],["ja-JP-Chirp3-HD-Leda","Chirp3 HD 女聲 Leda（若帳號不支援會顯示失敗）"]];
+const ITEMS=[["單字","おやこどん"],["單字","ゆうべ"],["單字","くみたてる"],["單字","ひつよう"],
+["例句","説明書のとおりに、イケアで買った机を組み立てた。"],["例句","信号が青になってから、渡りましょう。"],
+["例句","親子丼の材料は、鶏肉と卵です。"],["例句","肉が煮えたら、火を止めます。"],["例句","日本には、おもしろい諺がたくさんあります。"]];
+const RATE=0.85;
+async function synth(key,text,voice,rate){
+  const body={input:{text},voice:{languageCode:"ja-JP",name:voice},audioConfig:{audioEncoding:"MP3",speakingRate:rate}};
+  const r=await fetch("https://texttospeech.googleapis.com/v1/text:synthesize?key="+encodeURIComponent(key),
+    {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j=await r.json();
+  if(!r.ok){const e=new Error((j.error&&j.error.message)||r.status);e.code=r.status;throw e}
+  const bin=atob(j.audioContent),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  return URL.createObjectURL(new Blob([u],{type:"audio/mpeg"}));
+}
+document.getElementById("go").onclick=async()=>{
+  const key=document.getElementById("k").value.trim(),msg=document.getElementById("msg"),out=document.getElementById("out");
+  if(!key){msg.textContent="請先貼上金鑰";return}
+  out.innerHTML="";msg.textContent="產生中…";
+  const t=document.createElement("table");
+  t.innerHTML="<tr><th>類型</th><th>文字</th>"+VOICES.map(v=>"<th>"+v[1]+"</th>").join("")+"</tr>";
+  out.appendChild(t);let fail=0;
+  for(const [tag,text] of ITEMS){
+    const tr=document.createElement("tr");
+    tr.innerHTML="<td>"+tag+"</td><td></td>";tr.children[1].textContent=text;t.appendChild(tr);
+    for(const [voice] of VOICES){
+      const td=document.createElement("td");tr.appendChild(td);
+      try{
+        let url;try{url=await synth(key,text,voice,RATE)}catch(e){if(e.code===400)url=await synth(key,text,voice,1.0);else throw e}
+        const a=document.createElement("audio");a.controls=true;a.src=url;td.appendChild(a);
+      }catch(e){fail++;td.textContent="失敗："+e.message.slice(0,100)}
+    }
+  }
+  msg.textContent=fail?("完成，但有 "+fail+" 格失敗。若全部失敗，請把畫面上的錯誤訊息貼給我（金鑰不要貼）。"):"完成，可以試聽了。";
+};
+</script></html>
