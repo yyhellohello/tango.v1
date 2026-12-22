@@ -214,6 +214,18 @@ function pickVoice(vs,lang){
     if(v.localService)s+=5;return s};
   return c.slice().sort((a,b)=>score(b)-score(a))[0];
 }
+/* ---------- 預錄語音（audio/<單字ID>.mp3、_s 例句、_z 中文）；找不到就退回手機內建語音 ---------- */
+const AUD=new Audio();let audTok=0;
+function stopSay(){audTok++;try{AUD.pause()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+function say(w,kind,cb){
+  const my=++audTok;try{AUD.pause()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+  const fb=()=>{if(my!==audTok)return;kind==='s'?speak(w.sentPlain,'ja-JP',.78,cb):kind==='z'?speak(zhSay(w.zh),'zh-TW',.9,cb):speak(w.r,'ja-JP',.85,cb)};
+  if(!w.sid){fb();return}
+  AUD.onended=()=>{if(my===audTok)cb&&cb()};
+  AUD.onerror=fb;
+  AUD.src='audio/'+w.sid+(kind==='s'?'_s':kind==='z'?'_z':'')+'.mp3';
+  const p=AUD.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='NotAllowedError')return;fb()});
+}
 function speak(t,lang,rate,onend){let fin=false;const end=()=>{if(!fin){fin=true;onend&&onend()}};lang=lang||'ja-JP';try{
  if(!('speechSynthesis' in window)){toast('このブラウザでは音が出ません');end();return}
  const ss=window.speechSynthesis;if(ss.speaking||ss.pending)ss.cancel();
@@ -331,8 +343,8 @@ function S1(quiet){
   ${SHOW_NEW&&w.newwords?`<div style="font-size:16px;margin-top:10px;color:#444">★ ${esc(w.newwords)}</div>`:''}
   <button class="bt bx main" id="nx" style="margin-top:auto">${s2?'練習する':'できた'}</button>${pager()}`);
   $('#app').style.setProperty('--hc',['#fff08a','#ffc4dc','#b8e0ff'][cur.gi%3]);
-  if($('#bk'))$('#bk').onclick=prevWord;$('#spk').onclick=()=>speak(w.sentPlain,'ja-JP',.78);$('#spw').onclick=()=>speak(w.r,'ja-JP',.65);
-  if(!quiet)speak(w.r,'ja-JP',.65);
+  if($('#bk'))$('#bk').onclick=prevWord;$('#spk').onclick=()=>say(w,'s');$('#spw').onclick=()=>say(w,'w');
+  if(!quiet)say(w,'w');
   $('#nx').onclick=()=>{if(s2){const a=(S.ans||{})[cur.date+':'+w.id];if(a)S3(true);else S2()}else S4()};
 }
 const ARR2='<div style="align-self:start;margin-top:16px;display:flex;justify-content:center"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path class="ln" d="M3 15 H20 M13 6 L23 15 L13 24" stroke-width="3"/></svg></div>';
@@ -615,7 +627,7 @@ function buildOpts(w,lv){let o;
   else if(lv===2){const dp=x=>/^[ァ-ヶー]+$/.test(x.w)?x.w:hira(x.r);o=[{t:dp(w),ok:true}].concat(similar(w,3).map(x=>({t:dp(x)})))}
   else o=[{t:w.w,ok:true}].concat(randWords(w,3,'w').map(x=>({t:x.w})));
   return shuf(o)}
-function sayQ(w,lv,cb){lv===3?speak(zhSay(w.zh),'zh-TW',.9,cb):speak(w.r,'ja-JP',.85,cb)}
+function sayQ(w,lv,cb){lv===3?say(w,'z',cb):say(w,'w',cb)}
 function LG(items,retest){
   const gm=cur.gm,lv=gm.lv,T=LVT.listen[lv];const n=items.length;const order=shuf(items.map((_,i)=>i));let qi=0,timer=null;
   const SPB='<svg width="76" height="70" viewBox="0 0 32 30" aria-hidden="true"><path class="ln" d="M3 11 H9 L17 4 V26 L9 19 H3 Z" stroke-width="1.6" style="fill:#fff"/><path class="ln" d="M21 10 C24 13 24 17 21 20" stroke-width="1.3"/><path class="ln" d="M25 6 C31 12 31 18 25 24" stroke-width="1"/></svg>';
@@ -632,7 +644,7 @@ function LG(items,retest){
     <div id="cap" style="text-align:center;margin-top:12px;font-size:30px;min-height:44px;line-height:44px"><span style="font-size:17px;color:#555">タップでもう一度聞く</span></div></div>
     <div style="display:flex;flex-direction:column;gap:14px;margin-top:20px">${opts.map((o,k)=>`<button class="bt bx gc" data-k="${k}" style="font-size:${fs}px">${esc(o.t)}</button>`).join('')}</div>
     <div class="pager" style="margin-top:auto;padding-top:14px">${qi}/${n}</div>`);
-    $('#bk').onclick=()=>{clearTimeout(timer);try{speechSynthesis.cancel()}catch(e){};H2(cur.date)};
+    $('#bk').onclick=()=>{clearTimeout(timer);stopSay();H2(cur.date)};
     const bs=[...document.querySelectorAll('.gc')];
     const paint=()=>bs.forEach((b,k)=>{b.className='bt bx gc';
       if(locked){if(opts[k].ok)b.classList.add('g-ok');else{b.style.opacity='.35'}}
@@ -779,14 +791,14 @@ function RV(date,items,test){
     <div id="cap" style="text-align:center;margin-top:10px;font-size:26px;min-height:40px;line-height:40px"></div>
     <div style="display:flex;flex-direction:column;gap:14px;margin-top:10px">${opts.map((o,k)=>`<button class="bt bx gc" data-k="${k}" style="font-size:26px">${esc(o.t)}</button>`).join('')}</div>
     <div class="pager" style="margin-top:auto;padding-top:14px">${qi+1}/${n}</div>`);
-    $('#bk').onclick=()=>{clearTimeout(timer);try{speechSynthesis.cancel()}catch(e){};H2(date)};
+    $('#bk').onclick=()=>{clearTimeout(timer);stopSay();H2(date)};
     const bs=[...document.querySelectorAll('.gc')];
     const paint=()=>bs.forEach((b,k)=>{b.className='bt bx gc';if(locked){if(opts[k].ok)b.classList.add('g-ok');else b.style.opacity='.35'}else if(wrong.has(k))b.classList.add('g-ng','shk')});
-    $('#sp').onclick=()=>speak(w.r,'ja-JP',.85);
+    $('#sp').onclick=()=>say(w,'w');
     bs.forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(locked||wrong.has(k))return;
       if(opts[k].ok){locked=true;if(first){recRes(w.id,true,test?null:{k:'復習',n:it.src==='miss'?'間違えた字':'久しぶり'});results.push({w,ok:true})}paint();$('#cap').textContent=w.zh;timer=setTimeout(()=>{qi++;q()},1300)}
       else{wrong.add(k);if(first){first=false;recRes(w.id,false,test?null:{k:'復習',n:it.src==='miss'?'間違えた字':'久しぶり'});results.push({w,ok:false})}paint()}});
-    setTimeout(()=>{if(document.getElementById('sp')&&!locked)speak(w.r,'ja-JP',.85)},350);
+    setTimeout(()=>{if(document.getElementById('sp')&&!locked)say(w,'w')},350);
   }
   q();
 }
