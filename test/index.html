@@ -148,9 +148,11 @@ body.s2 #app{padding-bottom:45vh}
 #tipov .nx{position:absolute;right:16px;bottom:10px;animation:tpb 1s ease-in-out infinite}
 @keyframes tpb{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
 @media (prefers-reduced-motion:no-preference){.a-pen{animation:penw 1.6s ease-in-out infinite}@keyframes penw{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-14px,6px) rotate(-3deg)}50%{transform:translate(-4px,14px) rotate(2deg)}75%{transform:translate(-18px,16px) rotate(-3deg)}}.a-dot{animation:dotw 1.2s ease-in-out infinite}.a-dot:nth-child(2){animation-delay:.2s}.a-dot:nth-child(3){animation-delay:.4s}@keyframes dotw{0%,100%{opacity:.15}50%{opacity:1}}}
-.pl-vib{animation:plv .34s linear infinite;transform-origin:50% 50%}
+.pl-vib{animation:plp .62s ease-in-out infinite;transform-origin:50% 50%}
 .pl-vib .plbg{fill:#ffe566!important}
-@keyframes plv{0%,100%{transform:translate(0,0) rotate(0)}12%{transform:translate(-2px,1px) rotate(-4deg)}25%{transform:translate(2px,-1px) rotate(4deg)}38%{transform:translate(-1.5px,-1.5px) rotate(-3deg)}50%{transform:translate(2px,1.5px) rotate(4deg)}63%{transform:translate(-2px,0) rotate(-4deg)}75%{transform:translate(1.5px,-1px) rotate(3deg)}88%{transform:translate(-1px,1px) rotate(-2deg)}}
+.pl-vib .arc2{animation:pla2 .62s ease-in-out infinite}
+@keyframes plp{0%,100%{transform:scale(1) rotate(0)}25%{transform:scale(1.08) rotate(-3deg)}50%{transform:scale(1) rotate(0)}75%{transform:scale(1.08) rotate(3deg)}}
+@keyframes pla2{0%,100%{opacity:.15}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.pl-vib{animation:none}}
 </style>
 </head>
@@ -219,6 +221,7 @@ function pickVoice(vs,lang){
   return c.slice().sort((a,b)=>score(b)-score(a))[0];
 }
 /* ---------- 預錄語音（audio/<單字ID>.mp3、_s 例句、_z 中文）；找不到就退回手機內建語音 ---------- */
+function audUrl(n){return (window.AUDB&&window.AUDB[n])?'data:audio/mpeg;base64,'+window.AUDB[n]:'../audio/'+n}
 const AUD=new Audio();let audTok=0;
 function stopSay(){audTok++;try{AUD.pause()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 function say(w,kind,cb){
@@ -227,7 +230,7 @@ function say(w,kind,cb){
   if(!w.sid){fb();return}
   AUD.onended=()=>{if(my===audTok)cb&&cb()};
   AUD.onerror=fb;
-  AUD.src='../audio/'+w.sid+(kind==='s'?'_s':kind==='z'?'_z':'')+'.mp3';
+  AUD.src=audUrl(w.sid+(kind==='s'?'_s':kind==='z'?'_z':'')+'.mp3');
   const p=AUD.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='NotAllowedError')return;fb()});
 }
 function speak(t,lang,rate,onend){let fin=false;const end=()=>{if(!fin){fin=true;onend&&onend()}};lang=lang||'ja-JP';try{
@@ -339,17 +342,18 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.ho
 function S1(quiet){
   const w=cur.g[cur.wi];const s2=needS2(w,cur.g);
   render(`${topbar('',true,cur.wi===0)}
-  <div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:6px">
+  <div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:-18px">
   <div data-fit="116" style="margin-top:0;font-size:${w.w.length>4?64:84}px;line-height:1;white-space:nowrap;position:relative;padding:0 10px"><svg class="hlz" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;left:-2%;top:40%;width:104%;height:50%;overflow:visible"><path d="M4 20 C25 12 60 25 96 15 L99 24 L95 44 L100 60 L97 84 C60 93 25 81 1 90 L6 72 L2 52 L7 36 Z" style="fill:var(--hc,#fff08a);filter:url(#dry)"/></svg><span id="wd" style="position:relative">${rb(w.head,0,w.w.length>4?22:28,false,w.w.length>4?16:30)}</span></div>
-  <div style="display:flex;align-items:center;gap:8px;margin-top:6px"><button class="bt" id="spw" aria-label="きく" style="flex:none;width:52px;height:52px;background:none;border:0;padding:0;display:flex;align-items:center;justify-content:center"><svg width="52" height="52" viewBox="0 0 48 48" aria-hidden="true"><path class="ln plbg" d="M24 3 C36 2 45 11 45 24 C46 37 36 46 23 45 C10 46 2 36 3 23 C3 11 12 3 24 3 Z" stroke-width="2.8" style="fill:#fff"/><path class="ln" d="M10 20 L16 20 L23 14 C24 13 25 14 25 15 L25 33 C25 34 24 35 23 34 L16 28 L10 28 C9 28 9 27 9 26 L9 22 C9 21 9 20 10 20 Z" stroke-width="2.2" style="fill:#fff"/><path class="ln" d="M31 17 C35 21 35 27 31 31" stroke-width="2.2"/><path class="ln" d="M35 13 C41 19 41 29 35 35" stroke-width="2" style="opacity:.55"/></svg></button><svg width="226" height="16" viewBox="0 0 290 16" preserveAspectRatio="none" aria-hidden="true"><path class="ln" d="M6 9 C60 3 130 11 200 5 S262 8 284 5" stroke-width="3.4"/><path class="ln" d="M24 13 C90 9 180 14 262 10" stroke-width="1.4"/></svg></div>
+  <div style="display:flex;align-items:center;gap:10px;margin-top:2px;width:100%;padding:0 6px;box-sizing:border-box"><button class="bt" id="spw" aria-label="きく" style="flex:none;width:52px;height:52px;background:none;border:0;padding:0;display:flex;align-items:center;justify-content:center"><svg width="52" height="52" viewBox="0 0 48 48" aria-hidden="true"><path class="ln plbg" d="M24 3 C36 2 45 11 45 24 C46 37 36 46 23 45 C10 46 2 36 3 23 C3 11 12 3 24 3 Z" stroke-width="2.8" style="fill:#fff"/><path class="ln" d="M10 20 L16 20 L23 14 C24 13 25 14 25 15 L25 33 C25 34 24 35 23 34 L16 28 L10 28 C9 28 9 27 9 26 L9 22 C9 21 9 20 10 20 Z" stroke-width="2.2" style="fill:#fff"/><path class="ln" d="M31 17 C35 21 35 27 31 31" stroke-width="2.2"/><path class="ln arc2" d="M35 13 C41 19 41 29 35 35" stroke-width="2" style="opacity:.55"/></svg></button><svg style="flex:1;min-width:0;height:16px" width="100%" height="16" viewBox="0 0 290 16" preserveAspectRatio="none" aria-hidden="true"><path class="ln" d="M6 9 C60 3 130 11 200 5 S262 8 284 5" stroke-width="3.4"/><path class="ln" d="M24 13 C90 9 180 14 262 10" stroke-width="1.4"/></svg></div>
+  <div id="plh" style="align-self:flex-start;margin:-2px 0 0 6px;font-size:14px;color:#666">↑ タップして きく</div>
   <div style="display:flex;align-items:baseline;justify-content:center;gap:10px;margin-top:8px"><span style="font-size:18px;color:#444">［${posL(w)}］</span><span style="font-size:${w.zh.length>5?30:38}px;line-height:1.1;text-wrap:balance;text-align:center;min-width:0">${esc(w.zh)}</span></div></div>
   <div class="bx" style="margin-top:14px;padding:10px 16px"><div style="font-size:21px;line-height:2.4">${rb(w.sent,0,14,true)}</div><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px"><div style="font-size:17px">${esc(w.tr)}</div><button class="bt" id="spk" aria-label="きく" style="flex:none;width:44px;height:44px;background:none;border:0;padding:0;display:flex;align-items:center;justify-content:center">${SPK}</button></div></div>
   ${w.gramForm?`<div class="bx note" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;margin-bottom:16px"><div class="tag">文法</div><div style="font-size:22px">${esc(w.gram.replace(/（.*）/,''))}</div><div style="font-size:16px">＝ ${esc(w.hint)}</div></div>`:''}
   ${SHOW_NEW&&w.newwords?`<div style="font-size:16px;margin-top:10px;color:#444">★ ${esc(w.newwords)}</div>`:''}
   <button class="bt bx main" id="nx" style="margin-top:auto">${s2?'練習する':'できた'}</button>${pager()}`);
   $('#app').style.setProperty('--hc',['#fff08a','#ffc4dc','#b8e0ff'][cur.gi%3]);
-  if($('#bk'))$('#bk').onclick=prevWord;$('#spk').onclick=()=>say(w,'s');const vib=()=>{const b=$('#spw');if(!b)return;b.classList.add('pl-vib');const off=()=>{const x=$('#spw');x&&x.classList.remove('pl-vib')};say(w,'w',off);setTimeout(off,2500)};
-  $('#spw').onclick=vib;$('#wd').onclick=vib;
+  if($('#bk'))$('#bk').onclick=prevWord;$('#spk').onclick=()=>say(w,'s');const vib=()=>{const h=$('#plh');if(h&&window.__plTap)h.style.visibility='hidden';const b=$('#spw');if(!b)return;b.classList.add('pl-vib');const off=()=>{const x=$('#spw');x&&x.classList.remove('pl-vib')};say(w,'w',off);setTimeout(off,2500)};
+  $('#spw').onclick=()=>{window.__plTap=1;vib()};$('#wd').onclick=()=>{window.__plTap=1;vib()};
   if(!quiet)vib();
   $('#nx').onclick=()=>{if(s2){const a=(S.ans||{})[cur.date+':'+w.id];if(a)S3(true);else S2()}else S4()};
 }
@@ -836,7 +840,7 @@ const TIPS={
      {demo:'v3',ja:'間違いのカードは<br>シュレッダーへ！',zh:'不屬於任何格子的錯字卡，要丟進碎紙機'},
      {demo:'v4',ja:'横に引くと後でやる',zh:'不確定的字卡往左或往右滑，先放到牌堆最底下'}],
  rv:[{sel:'#rvtag',ja:'間違えた言葉を<br>集めました',zh:'把你之前錯過的單字整理起來，一起再練習一次'}],
- s1:[{sel:'#spw',ja:'スピーカーをタッチすると<br>もう一度聞けます',zh:'點喇叭可以再聽一次單字的發音'}],
+ s1:[{sel:'#spw',ja:'このボタンをタッチすると<br>もう一度聞けます',zh:'點播放鈕（或點單字）可以再聽一次單字的發音'}],
  lvup:[{sel:'#go,#no',ja:'もっと難しく<br>挑戦できます',zh:'可以挑戰更難的一級，或按「終わる」結束這次練習'}],
  star:[{sel:'#stc',ja:'☆は初めて正解すると<br>1つ増えます',zh:'第一次就答對才會得到星星。每天最多 1 顆，集滿 3 顆就算記住了'}]};
 function tipSeen(k){return !!(S.tips&&S.tips[k])}
