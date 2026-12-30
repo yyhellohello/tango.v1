@@ -291,10 +291,11 @@ function H1(){
   <button class="bt bx main" id="td" style="margin-top:16px;background:#ffe566">今日の練習</button>
   <button class="bt bx main" id="notes" style="margin-top:12px">私のノート</button>
   ${DEV?'<div style="margin-top:14px;text-align:center"><button class="bt" id="rst" style="background:none;border:0;font-size:16px;color:#555;text-decoration:underline;padding:10px">初めからやり直す（テスト用）</button></div>':''}
-  <style>.wood{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:repeating-linear-gradient(3deg,#dcae6a 0 6px,#cf9f58 6px 8px,#e3b97b 8px 14px);border-bottom:3px solid #1a1a1a}
+  <style>.wood{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 4px;background:none;border-bottom:2.5px solid #1a1a1a}
+  .calcard{background:transparent!important;transform:rotate(-.5deg);box-shadow:none;border-width:3px 2px 3.5px 2.5px}
   .cnav{background:none;border:0;font-size:34px;line-height:1;padding:4px 10px;min-height:44px}
-  .wk{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:16px;padding:6px 0 4px;border-bottom:2px solid #1a1a1a}
-  .cg{display:grid;grid-template-columns:repeat(7,1fr);background:#fefefc}
+  .wk{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:16px;padding:6px 0 4px;border-bottom:1.5px solid #1a1a1a}
+  .cg{display:grid;grid-template-columns:repeat(7,1fr);background:transparent}
   .cl{position:relative;border:0;border-right:1px solid #d6d6d6;border-bottom:1px solid #d6d6d6;background:transparent;padding:2px 0 0;display:flex;flex-direction:column;align-items:center;font-family:inherit;color:#1a1a1a;min-width:0}
   .cl:nth-child(7n){border-right:0}.cl.hat{background:repeating-linear-gradient(135deg,transparent 0 5px,#cfcfcf 5px 6px)}
   .cl.hy::before,.cl.hb::before{content:'';position:absolute;left:3px;right:3px;top:2px;bottom:3px;border-radius:3px 6px 4px 7px;z-index:0}
